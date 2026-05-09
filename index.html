@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SQL语法期末笔试 · 智能答题练习</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e6edf4 100%);
+            font-family: 'Segoe UI', Roboto, 'Noto Sans', system-ui, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1rem;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* 头部速记卡 */
+        .cheat-sheet {
+            background: white;
+            border-radius: 2rem;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.05);
+            border: 1px solid rgba(46, 125, 182, 0.2);
+            transition: all 0.2s;
+        }
+
+        .cheat-sheet h2 {
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #0a5d8c;
+            margin-bottom: 0.75rem;
+            border-left: 5px solid #2c7da0;
+            padding-left: 15px;
+        }
+
+        .grid-keys {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+            gap: 12px;
+            font-size: 0.85rem;
+            background: #f8fbfe;
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+        }
+
+        .key-item {
+            background: white;
+            border-radius: 1rem;
+            padding: 6px 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+        }
+
+        .key-item span {
+            font-weight: 700;
+            color: #1e6f5c;
+        }
+
+        /* 答题卡片 */
+        .quiz-card {
+            background: white;
+            border-radius: 2rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            transition: 0.2s;
+            border: 1px solid #dfe8f0;
+        }
+
+        .quiz-header {
+            background: #f9fcff;
+            padding: 1rem 1.5rem;
+            border-bottom: 2px solid #e2ecf5;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quiz-type {
+            background: #2c7da0;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .quiz-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #134b6b;
+        }
+
+        .question-text {
+            padding: 1.5rem 1.5rem 0.5rem 1.5rem;
+            font-size: 1.05rem;
+            font-weight: 500;
+            background: white;
+            border-bottom: 1px dashed #e2edf7;
+        }
+
+        .options-area, .fill-area {
+            padding: 1.2rem 1.5rem;
+            background: white;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            border-radius: 1rem;
+            transition: background 0.1s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .option:hover {
+            background: #f0f7fe;
+            border-color: #bdd9ec;
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #2c7da0;
+        }
+
+        .fill-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-family: 'JetBrains Mono', monospace;
+            border: 2px solid #cbdde9;
+            border-radius: 1.2rem;
+            transition: 0.2s;
+            background: #fefefe;
+        }
+
+        .fill-input:focus {
+            border-color: #2c7da0;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+        }
+
+        .feedback {
+            margin: 0 1.5rem 1rem 1.5rem;
+            padding: 12px 16px;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            background: #f8f9fb;
+            border-left: 4px solid;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #e3f5ec;
+            border-left-color: #2b7a4b;
+            color: #145c33;
+        }
+
+        .feedback.wrong {
+            background: #ffe9e9;
+            border-left-color: #c23d3d;
+            color: #9b2c2c;
+        }
+
+        .action-buttons {
+            padding: 0.5rem 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #eef3fc;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e4663;
+            border: 1px solid #cbdde9;
+        }
+
+        button.primary {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button.primary:hover {
+            background: #1f6685;
+            transform: translateY(-1px);
+        }
+
+        button:hover {
+            background: #e2eaf1;
+        }
+
+        .score-area {
+            background: #ffffffdd;
+            backdrop-filter: blur(4px);
+            position: sticky;
+            bottom: 12px;
+            margin-top: 20px;
+            border-radius: 3rem;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 1px solid white;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background: #fbc4ab;
+            color: #7b3a1a;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #5c7c91;
+        }
+
+        @media (max-width: 650px) {
+            .quiz-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .question-text {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 速记卡区域 -->
+    <div class="cheat-sheet">
+        <h2>📘 笔试速记卡 · 核心考点</h2>
+        <div class="grid-keys">
+            <div class="key-item"><span>◉ NULL判断</span> → IS NULL / IS NOT NULL (≠ = NULL)</div>
+            <div class="key-item"><span>◉ BETWEEN</span> → 包含边界值</div>
+            <div class="key-item"><span>◉ LIKE通配符</span> → %任意多字符 , _ 单字符</div>
+            <div class="key-item"><span>◉ DISTINCT</span> → 去重所有选中列组合</div>
+            <div class="key-item"><span>◉ ORDER BY</span> → 默认ASC升序, DESC降序</div>
+            <div class="key-item"><span>◉ 转义符</span> → ESCAPE '\' 如 'DB\_%'</div>
+            <div class="key-item"><span>◉ 日期函数</span> → TIMESTAMPDIFF(YEAR, birth, CURDATE())</div>
+            <div class="key-item"><span>◉ IN/NOT IN</span> → 集合匹配，IN ('CS','IS')</div>
+        </div>
+    </div>
+
+    <div id="quiz-list"></div>
+    <div class="score-area" id="scorePanel">
+        <span>📊 答题进度: <span id="answeredCount">0</span> / <span id="totalCount">0</span></span>
+        <span>✅ 正确: <span id="correctCount">0</span></span>
+        <button id="resetAllBtn" class="reset-btn">⟳ 重置所有答案</button>
+    </div>
+    <footer>✍️ 点击选项或填写答案 → 自动判题+解析 | 基于期末考试18道经典考点设计</footer>
+</div>
+
+<script>
+    // ---------- 题库 (完全基于对话中的18道练习题核心知识点，理论笔试适用) ----------
+    const questions = [
+        // 选择题部分 (覆盖易错概念)
+        { id: 1, type: "choice", text: "关于 NULL 值的查询，下列哪个写法是正确的？", options: ["WHERE Grade = NULL", "WHERE Grade IS NULL", "WHERE Grade != NULL", "WHERE Grade NOT NULL"], correct: "WHERE Grade IS NULL", explanation: "NULL 是未知值，不能使用 = 或 != 比较，必须用 IS NULL 或 IS NOT NULL。" },
+        { id: 2, type: "choice", text: "BETWEEN 18 AND 22 的含义是什么？", options: ["包含18但不包含22", "包含22但不包含18", "包含18和22两个边界", "不包含边界值"], correct: "包含18和22两个边界", explanation: "在SQL中 BETWEEN ... AND ... 包含上下边界值，年龄在18~22之间包括18岁和22岁。" },
+        { id: 3, type: "choice", text: "LIKE 通配符中，'%' 和 '_' 的区别是？", options: ["%匹配一个字符，_匹配多个", "%匹配0或多个字符，_匹配单个字符", "两者相同", "%只能匹配字母"], correct: "%匹配0或多个字符，_匹配单个字符", explanation: "'%' 代表任意长度（包含0个）字符；'_' 代表严格的一个字符。" },
+        { id: 4, type: "choice", text: "关于 ORDER BY 默认排序方式，正确的是？", options: ["默认降序 DESC", "默认升序 ASC", "必须指定 ASC 或 DESC", "默认按主键排序"], correct: "默认升序 ASC", explanation: "ORDER BY 如果不指定方向，默认为 ASC (升序)。需要降序必须写 DESC。" },
+        { id: 5, type: "choice", text: "DISTINCT 关键字的去重规则是？", options: ["只对第一列去重", "对 SELECT 中所有列的组合去重", "自动忽略 NULL 值", "只能用于单列"], correct: "对 SELECT 中所有列的组合去重", explanation: "DISTINCT 应用于后面所有列的组合，重复组合会被合并。" },
+        { id: 6, type: "choice", text: "若要查询课程名称为 'DB_设计' (其中下划线为普通字符)，需使用转义，正确写法是？", options: ["WHERE Cname = 'DB_设计'", "WHERE Cname LIKE 'DB_设计'", "WHERE Cname LIKE 'DB\_%' ESCAPE '\\'", "WHERE Cname LIKE 'DB%设计'"], correct: "WHERE Cname LIKE 'DB\_%' ESCAPE '\\'", explanation: "LIKE 中 '_' 是通配符，要匹配普通下划线需要用 ESCAPE 转义，'\\_' 表示真正的下划线。" },
+        { id: 7, type: "choice", text: "以下哪个函数可以计算学生年龄（当前日期-出生日期）？", options: ["DATEDIFF(DAY, birth, NOW())", "TIMESTAMPDIFF(YEAR, birth, CURDATE())", "AGE(birth)", "YEAR(CURDATE())-YEAR(birth)"], correct: "TIMESTAMPDIFF(YEAR, birth, CURDATE())", explanation: "TIMESTAMPDIFF 可以精确按年差计算年龄，是标准SQL常用方式。" },
+        { id: 8, type: "choice", text: "关于 IN 关键字的描述，错误的是？", options: ["IN 后面可以跟多个值", "IN 等价于多个 OR 条件", "NOT IN 可以排除集合中的值", "IN 后面必须跟子查询不能跟常量列表"], correct: "IN 后面必须跟子查询不能跟常量列表", explanation: "IN 后面可以直接跟常量列表，例如 IN ('A','B')，也可以跟子查询。" },
+        
+        // 填空题（基于考试高频SQL语句填空）
+        { id: 9, type: "fill", text: "查询所有学生的学号、姓名和主修专业，SQL语句填空： SELECT Sno, Sname, ______ FROM Student;", correct: "Smajor", explanation: "根据习题2.2，需要查询主修专业列名 Smajor。" },
+        { id: 10, type: "fill", text: "查询选修了课程的学生学号并去重，应使用关键字 ______ 。（填一个单词）", correct: "DISTINCT", explanation: "SELECT DISTINCT Sno FROM SC; DISTINCT 用于去除重复学号。" },
+        { id: 11, type: "fill", text: "查询年龄在19~22岁（包含边界）使用 BETWEEN 的正确填空： WHERE Sage ______ 19 ______ 22;", correct: "BETWEEN AND", explanation: "BETWEEN ... AND ... 是范围查询标准语法，包含边界。" },
+        { id: 12, type: "fill", text: "查询姓“刘”的学生： WHERE Sname ______ '刘%';", correct: "LIKE", explanation: "模糊匹配必须用 LIKE 配合通配符。" },
+        { id: 13, type: "fill", text: "查询成绩不为空的条件填空： WHERE Grade ______ ______;", correct: "IS NOT NULL", explanation: "判断非空必须使用 IS NOT NULL。" },
+        { id: 14, type: "fill", text: "对学生表按专业升序，同一专业年龄降序： ORDER BY Smajor ______, Sage ______;", correct: "ASC DESC", explanation: "ASC 升序（可省略），年龄降序需要 DESC。" },
+        { id: 15, type: "fill", text: "计算年龄的SQL函数填空： TIMESTAMPDIFF(______, Sbirthdate, CURDATE())", correct: "YEAR", explanation: "使用 YEAR 单位计算整年年龄差。" },
+        { id: 16, type: "fill", text: "查询“信息安全”或“计算机科学与技术”专业学生，使用 ______ 关键字比多个OR更简洁。", correct: "IN", explanation: "IN 匹配集合内任一值。" },
+        { id: 17, type: "fill", text: "若想查询课程名以 'DB_' 开头的课程，需要转义下划线，LIKE模式为 'DB\\_%' 并配合 ESCAPE '\\' 或者直接写模式： 'DB\_%' ESCAPE '______'", correct: "\\", explanation: "ESCAPE 定义转义字符，通常用反斜杠。" },
+        { id: 18, type: "fill", text: "在 SELECT 语句中，为列起别名的关键字是 ______ （可省略但推荐）。", correct: "AS", explanation: "例如 SELECT name AS 姓名 FROM student;" }
+    ];
+
+    // 用户答案存储: {qId: { userAnswer: string, status: 'correct'|'wrong'|null, feedbackShown: bool }}
+    let userRecords = {};
+    let totalQuestions = questions.length;
+
+    // 辅助函数: 标准化答案（去空格、转小写，但保留关键字大小写不敏感）
+    function normalizeAnswer(answer, correctVal) {
+        if (!answer) return "";
+        let normalized = answer.trim();
+        // 针对 SQL 关键字填空题，允许大小写不敏感 (但保留核心匹配)
+        // 更宽松的比较：去掉多余空格、转为小写比较；但保持原名比较更可靠
+        return normalized;
+    }
+
+    function isAnswerCorrect(userAns, correctAns, type) {
+        if (!userAns) return false;
+        let user = userAns.trim();
+        let cor = correctAns.trim();
+        if (type === "choice") {
+            return user === cor;
+        } else { // fill 题型，兼容多种写法（全等，或大小写不敏感 + 注意多个单词答案如 "IS NOT NULL" 需严格）
+            // 对于填空题，允许小写/大写灵活, 但是单词必须匹配。 针对 "IS NOT NULL" 判单空格化比较
+            let normalize = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+            return normalize(user) === normalize(cor);
+        }
+    }
+
+    // 渲染所有题目
+    function renderQuestions() {
+        const container = document.getElementById('quiz-list');
+        container.innerHTML = '';
+        questions.forEach(q => {
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            card.dataset.id = q.id;
+
+            // header
+            const header = document.createElement('div');
+            header.className = 'quiz-header';
+            const typeLabel = q.type === 'choice' ? '🔘 选择题' : '📝 填空题';
+            header.innerHTML = `
+                <div><span class="quiz-type">${typeLabel}</span> <span class="quiz-title">题目 ${q.id}</span></div>
+                <div style="font-size:0.7rem; color:#6c8eaa;">考点: ${q.type === 'choice' ? '概念辨析' : 'SQL语句填空'}</div>
+            `;
+            card.appendChild(header);
+
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-text';
+            questionDiv.innerText = q.text;
+            card.appendChild(questionDiv);
+
+            // 交互区域 (选项或填空)
+            const inputArea = document.createElement('div');
+            if (q.type === 'choice') {
+                inputArea.className = 'options-area';
+                q.options.forEach(opt => {
+                    const optDiv = document.createElement('div');
+                    optDiv.className = 'option';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `q_${q.id}`;
+                    radio.value = opt;
+                    const labelSpan = document.createElement('span');
+                    labelSpan.innerText = opt;
+                    optDiv.appendChild(radio);
+                    optDiv.appendChild(labelSpan);
+                    // 恢复已有答案
+                    const record = userRecords[q.id];
+                    if (record && record.userAnswer === opt) {
+                        radio.checked = true;
+                    }
+                    radio.addEventListener('change', (e) => {
+                        if (e.target.checked) {
+                            handleAnswer(q.id, opt, q);
+                        }
+                    });
+                    inputArea.appendChild(optDiv);
+                });
+            } else {
+                inputArea.className = 'fill-area';
+                const inputEl = document.createElement('input');
+                inputEl.type = 'text';
+                inputEl.placeholder = '在此输入SQL关键字或语句...';
+                inputEl.className = 'fill-input';
+                const recordFill = userRecords[q.id];
+                if (recordFill && recordFill.userAnswer) {
+                    inputEl.value = recordFill.userAnswer;
+                }
+                inputEl.addEventListener('blur', () => {
+                    const val = inputEl.value;
+                    handleAnswer(q.id, val, q);
+                });
+                // 支持回车即时验证
+                inputEl.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAnswer(q.id, inputEl.value, q);
+                    }
+                });
+                inputArea.appendChild(inputEl);
+            }
+            card.appendChild(inputArea);
+
+            // 反馈区域
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback';
+            feedbackDiv.id = `fb_${q.id}`;
+            card.appendChild(feedbackDiv);
+
+            // 按钮“重新验证/重置本题”
+            const btnDiv = document.createElement('div');
+            btnDiv.className = 'action-buttons';
+            const resetBtn = document.createElement('button');
+            resetBtn.innerText = '🗑️ 重置本题';
+            resetBtn.addEventListener('click', () => {
+                resetQuestion(q.id, q);
+            });
+            btnDiv.appendChild(resetBtn);
+            card.appendChild(btnDiv);
+
+            container.appendChild(card);
+
+            // 若已存在正确/错误状态，刷新反馈显示
+            if (userRecords[q.id] && userRecords[q.id].status) {
+                showFeedback(q.id, userRecords[q.id].status, userRecords[q.id].userAnswer, q);
+                // 同步UI控件 (选择框选中)
+                if (q.type === 'choice' && userRecords[q.id].userAnswer) {
+                    const radios = card.querySelectorAll(`input[type="radio"]`);
+                    radios.forEach(radio => {
+                        if (radio.value === userRecords[q.id].userAnswer) radio.checked = true;
+                    });
+                }
+            }
+        });
+        updateStats();
+    }
+
+    // 处理答案
+    function handleAnswer(qId, answer, questionObj) {
+        if (!answer || answer.trim() === "") {
+            // 清空记录，移除反馈
+            if (userRecords[qId]) {
+                delete userRecords[qId];
+            }
+            const fbDiv = document.getElementById(`fb_${qId}`);
+            if (fbDiv) {
+                fbDiv.classList.remove('show', 'correct', 'wrong');
+                fbDiv.innerHTML = '';
+            }
+            updateStats();
+            return;
+        }
+        const trimmed = answer.trim();
+        const isCorrect = isAnswerCorrect(trimmed, questionObj.correct, questionObj.type);
+        const status = isCorrect ? 'correct' : 'wrong';
+        // 保存记录
+        userRecords[qId] = {
+            userAnswer: trimmed,
+            status: status,
+            correctAnswer: questionObj.correct
+        };
+        // 显示反馈
+        showFeedback(qId, status, trimmed, questionObj);
+        updateStats();
+    }
+
+    function showFeedback(qId, status, userAnswer, questionObj) {
+        const fbDiv = document.getElementById(`fb_${qId}`);
+        if (!fbDiv) return;
+        fbDiv.classList.add('show');
+        fbDiv.classList.remove('correct', 'wrong');
+        fbDiv.classList.add(status === 'correct' ? 'correct' : 'wrong');
+        let explanationText = questionObj.explanation;
+        if (status === 'wrong') {
+            explanationText = `❌ 你的答案: ${userAnswer} 。正确答案: ${questionObj.correct}。 ${questionObj.explanation}`;
+        } else {
+            explanationText = `✅ 回答正确！ ${questionObj.explanation}`;
+        }
+        fbDiv.innerHTML = `<div style="display:flex;gap:6px;"><span>💡</span><span>${explanationText}</span></div>`;
+        // 如果是填空且错误或者正确，保持输入框内容不变
+    }
+
+    function resetQuestion(qId, questionObj) {
+        delete userRecords[qId];
+        // 清除UI中的选中和输入框内容
+        const card = document.querySelector(`.quiz-card[data-id='${qId}']`);
+        if (card) {
+            if (questionObj.type === 'choice') {
+                const radios = card.querySelectorAll(`input[type="radio"]`);
+                radios.forEach(radio => radio.checked = false);
+            } else {
+                const inputField = card.querySelector('.fill-input');
+                if (inputField) inputField.value = '';
+            }
+            const fbDiv = document.getElementById(`fb_${qId}`);
+            if (fbDiv) {
+                fbDiv.classList.remove('show', 'correct', 'wrong');
+                fbDiv.innerHTML = '';
+            }
+        }
+        updateStats();
+    }
+
+    function updateStats() {
+        const answered = Object.keys(userRecords).length;
+        let correctNum = 0;
+        for (let id in userRecords) {
+            if (userRecords[id].status === 'correct') correctNum++;
+        }
+        document.getElementById('answeredCount').innerText = answered;
+        document.getElementById('totalCount').innerText = totalQuestions;
+        document.getElementById('correctCount').innerText = correctNum;
+    }
+
+    function resetAll() {
+        userRecords = {};
+        // 重新渲染所有题目 (重置所有UI状态)
+        renderQuestions();
+    }
+
+    // 监听全局重置
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+        if (confirm('重置所有答案，所有答题记录将清空，确定吗？')) {
+            resetAll();
+        }
+    });
+
+    // 初始化渲染
+    renderQuestions();
+</script>
+</body>
+</html>
